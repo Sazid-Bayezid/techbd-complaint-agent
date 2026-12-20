@@ -1,0 +1,69 @@
+# TechBD Complaint Agent
+
+An AI-powered support ticket triage system for a fictional Bangladeshi mobile operator, TechBD.
+
+Customers write in **Bangla, Banglish, or English**. The system understands each message with
+Gemini, then applies company rules in plain code: it looks up the customer, routes the ticket
+to the right team, sets a response deadline, checks for known network outages, and replies.
+
+## Design principle: AI understands, code decides
+
+| Step | Done by | Why |
+|---|---|---|
+| Validate phone number | Code | Exact rule (BD format `01[3-9]XXXXXXXX`) |
+| Look up customer | Code | Facts come from the database |
+| Read the free-text message | **AI** | Messy human language, three languages |
+| Answer balance / data questions | Code | Numbers must be exact, never guessed |
+| Priority boost, team, SLA deadline | Code | Business policy the company controls |
+| Match known outages | Code | Lookup against the outage table |
+
+AI is called only when needed: invalid numbers are rejected before any AI call,
+and already-processed tickets are skipped, so re-runs never pay twice.
+
+## Example
+
+| Customer wrote | Result |
+|---|---|
+| `amar balance koto ache?` | Auto-resolved from the database: "your balance is 250 taka…" |
+| `No 4G at all in Uttara Sector 7… fix it NOW` | NETWORK · HIGH · matched to known outage in Uttara |
+| `গতকাল থেকে ধানমন্ডিতে বারবার কল ড্রপ হচ্ছে` | NETWORK · HIGH · Dhanmondi → Network Operations, 4h SLA |
+| `why was I charged 99 taka twice` (postpaid) | BILLING · raised to HIGH for postpaid → Billing team |
+
+## Project structure
+
+```
+app/
+  config.py     settings from environment variables
+  schemas.py    structured output schema for the AI (Pydantic)
+  db.py         SQLite: customers, outages, tickets
+  rules.py      company policy: validation, routing, SLA, replies
+  triage.py     the only module that calls Gemini (with retries)
+  pipeline.py   processes each ticket end to end
+data/           sample customers, outages, and inbox
+tests/          unit tests for the business rules
+main.py         command-line entry point
+```
+
+## Run it
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+pip install -r requirements.txt
+copy .env.example .env          # then put your Gemini API key in .env
+python main.py                  # processes data/tickets.csv
+python -m pytest                # runs the tests
+```
+
+## Tech
+
+Python · Google Gemini (`gemini-3.1-flash-lite`, structured output) · Pydantic · SQLite · pytest
+
+## Roadmap
+
+- [x] Triage engine (this version)
+- [ ] Web app: customer page (FastAPI)
+- [ ] Manager dashboard with approval step
+- [ ] Failure handling and fallbacks
+- [ ] MCP integration with CRM and outage systems
+- [ ] Monitoring, safety, and deployment
