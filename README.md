@@ -51,15 +51,24 @@ main.py         command-line entry point (batch processing)
 
 ## Run it
 
+You need Python 3.11+ and a free [Gemini API key](https://aistudio.google.com/apikey).
+
 ```bash
+git clone https://github.com/Sazid-Bayezid/techbd-complaint-agent.git
+cd techbd-complaint-agent
 python -m venv .venv
-.venv\Scripts\activate          # Windows
+.venv\Scripts\activate          # Windows  (Mac/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
-copy .env.example .env          # then put your Gemini API key in .env
-uvicorn app.api:app --reload    # web app at http://127.0.0.1:8000 (API docs at /docs)
-python main.py                  # processes data/tickets.csv
-python -m pytest                # runs the tests
+copy .env.example .env          # Mac/Linux: cp .env.example .env
 ```
+
+Open `.env` and put your Gemini API key in it. Then:
+
+| To... | Run | Then |
+|---|---|---|
+| Use the web app | `uvicorn app.api:app --reload` | open http://127.0.0.1:8000 (API docs at `/docs`) |
+| Process the sample inbox | `python main.py` | 11 sample tickets are triaged and saved |
+| Run the tests | `python -m pytest` | no API key needed (Gemini is faked) |
 
 ## Tech
 
