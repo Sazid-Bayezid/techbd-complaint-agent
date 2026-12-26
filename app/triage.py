@@ -1,3 +1,5 @@
+from functools import cache
+
 from google import genai
 from google.genai import types
 
@@ -19,16 +21,20 @@ Priority:
 - MEDIUM: service is degraded, or a billing question
 - LOW: general questions and information requests"""
 
-client = genai.Client(
-    api_key=GEMINI_API_KEY,
-    http_options=types.HttpOptions(
-        retry_options=types.HttpRetryOptions(attempts=4, http_status_codes=[429, 500, 503]),
-    ),
-)
+
+@cache
+def get_client():
+    # Created on first use, not at import, so tests can run without an API key.
+    return genai.Client(
+        api_key=GEMINI_API_KEY,
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(attempts=4, http_status_codes=[429, 500, 503]),
+        ),
+    )
 
 
 def triage(message):
-    response = client.models.generate_content(
+    response = get_client().models.generate_content(
         model=GEMINI_MODEL,
         contents=message,
         config=types.GenerateContentConfig(
