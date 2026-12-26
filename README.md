@@ -6,6 +6,9 @@ Customers write in **Bangla, Banglish, or English**. The system understands each
 Gemini, then applies company rules in plain code: it looks up the customer, routes the ticket
 to the right team, sets a response deadline, checks for known network outages, and replies.
 
+Customers use a **web page** to send complaints and check their tickets; the page talks to a
+FastAPI backend that runs the same pipeline.
+
 ## Design principle: AI understands, code decides
 
 | Step | Done by | Why |
@@ -39,9 +42,11 @@ app/
   rules.py      company policy: validation, routing, SLA, replies
   triage.py     the only module that calls Gemini (with retries)
   pipeline.py   processes each ticket end to end
+  api.py        FastAPI backend: create and look up tickets
+web/            customer page (HTML, CSS, JavaScript)
 data/           sample customers, outages, and inbox
-tests/          unit tests for the business rules
-main.py         command-line entry point
+tests/          tests for the business rules and the API (Gemini is faked)
+main.py         command-line entry point (batch processing)
 ```
 
 ## Run it
@@ -51,18 +56,19 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 copy .env.example .env          # then put your Gemini API key in .env
+uvicorn app.api:app --reload    # web app at http://127.0.0.1:8000 (API docs at /docs)
 python main.py                  # processes data/tickets.csv
 python -m pytest                # runs the tests
 ```
 
 ## Tech
 
-Python · Google Gemini (`gemini-3.1-flash-lite`, structured output) · Pydantic · SQLite · pytest
+Python · Google Gemini (`gemini-3.1-flash-lite`, structured output) · Pydantic · FastAPI · SQLite · HTML/CSS/JavaScript · pytest
 
 ## Roadmap
 
-- [x] Triage engine (this version)
-- [ ] Web app: customer page (FastAPI)
+- [x] Triage engine
+- [x] Web app: customer page (FastAPI)
 - [ ] Manager dashboard with approval step
 - [ ] Failure handling and fallbacks
 - [ ] MCP integration with CRM and outage systems

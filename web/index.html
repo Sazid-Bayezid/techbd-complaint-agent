@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechBD Support</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="brand">TechBD</span>
+    <span class="subtitle">Customer Support</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h1>How can we help?</h1>
+      <p class="hint">Write in Bangla, Banglish or English.</p>
+      <form id="ticket-form">
+        <label>
+          Your TechBD number
+          <input name="phone" inputmode="numeric" placeholder="01XXXXXXXXX" required>
+        </label>
+        <label>
+          Your message
+          <textarea name="message" rows="4" maxlength="1000"
+                    placeholder="e.g. amar net kaj korche na Mirpur e" required></textarea>
+        </label>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section id="result" class="card result" aria-live="polite" hidden></section>
+
+    <section class="card">
+      <h2>Check a ticket</h2>
+      <form id="lookup-form" class="row">
+        <input name="ticket_id" placeholder="Ticket ID, e.g. W-1A2B3C4D" required>
+        <input name="phone" inputmode="numeric" placeholder="01XXXXXXXXX" required>
+        <button type="submit">Check</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

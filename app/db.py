@@ -73,6 +73,10 @@ def get_outages(conn):
     return conn.execute("SELECT * FROM outages").fetchall()
 
 
+def get_ticket(conn, ticket_id):
+    return conn.execute("SELECT * FROM tickets WHERE ticket_id = ?", (ticket_id,)).fetchone()
+
+
 def ticket_exists(conn, ticket_id):
     row = conn.execute("SELECT 1 FROM tickets WHERE ticket_id = ?", (ticket_id,)).fetchone()
     return row is not None
