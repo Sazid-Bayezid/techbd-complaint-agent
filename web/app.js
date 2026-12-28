@@ -4,6 +4,8 @@ const result = document.getElementById("result");
 
 const STATUS_TEXT = {
   open: "Open - our team is on it",
+  pending_approval: "Received - a specialist is preparing your answer",
+  answered: "Answered",
   auto_resolved: "Answered",
   rejected: "Could not be processed",
 };

@@ -70,4 +70,75 @@ def get_ticket(ticket_id: str, phone: str):
     return dict(row)
 
 
+# ---- Manager dashboard (no login yet: Lesson 9 adds one) ----
+class ManagerTicket(BaseModel):
+    ticket_id: str
+    received_at: str
+    phone: str
+    customer: str | None
+    message: str
+    status: str
+    category: str | None
+    priority: str | None
+    team: str | None
+    sla_due: str | None
+    summary: str | None
+    draft: str | None
+    reply: str | None
+
+
+class Approval(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    reply: str = Field(min_length=1, max_length=1000)
+
+
+@app.get("/api/manager/stats")
+def manager_stats():
+    conn = db.connect()
+    counts = db.ticket_counts(conn)
+    conn.close()
+    return counts
+
+
+@app.get("/api/manager/pending", response_model=list[ManagerTicket])
+def manager_pending():
+    conn = db.connect()
+    rows = db.pending_tickets(conn)
+    conn.close()
+    return [dict(row) for row in rows]
+
+
+@app.get("/api/manager/tickets", response_model=list[ManagerTicket])
+def manager_recent():
+    conn = db.connect()
+    rows = db.recent_tickets(conn)
+    conn.close()
+    return [dict(row) for row in rows]
+
+
+def finish_decision(conn, ticket_id, changed):
+    row = db.get_ticket(conn, ticket_id)
+    conn.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="No ticket with that ID.")
+    if not changed:
+        raise HTTPException(status_code=409, detail="This ticket is not waiting for approval any more.")
+    return dict(row)
+
+
+@app.post("/api/manager/tickets/{ticket_id}/approve", response_model=ManagerTicket)
+def approve(ticket_id: str, body: Approval):
+    conn = db.connect()
+    changed = db.approve_draft(conn, ticket_id, body.reply)
+    return finish_decision(conn, ticket_id, changed)
+
+
+@app.post("/api/manager/tickets/{ticket_id}/reject", response_model=ManagerTicket)
+def reject(ticket_id: str):
+    conn = db.connect()
+    changed = db.reject_draft(conn, ticket_id)
+    return finish_decision(conn, ticket_id, changed)
+
+
 app.mount("/", StaticFiles(directory="web", html=True), name="web")

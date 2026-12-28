@@ -2,7 +2,7 @@ import logging
 from datetime import datetime
 
 from app import db, rules
-from app.triage import triage
+from app.triage import draft_reply, triage
 
 log = logging.getLogger(__name__)
 
@@ -21,6 +21,7 @@ def process_ticket(conn, ticket, outages):
         "sla_due": None,
         "outage_id": None,
         "reply": None,
+        "draft": None,
         "processed_at": datetime.now().isoformat(timespec="seconds"),
     }
 
@@ -61,8 +62,16 @@ def process_ticket(conn, ticket, outages):
     outage = rules.find_outage(t.location, outages) if t.category.value == "NETWORK" else None
     if outage is not None:
         result.update(outage_id=outage["outage_id"], reply=rules.outage_reply(outage))
-    else:
-        result["reply"] = rules.ack_reply(ticket["ticket_id"], team, due)
+        return result
+
+    result["reply"] = rules.ack_reply(ticket["ticket_id"], team, due)
+
+    # 7. AI drafts a personal answer; it waits until a manager approves it
+    if rules.needs_approval(t.category.value, priority):
+        result.update(
+            status="pending_approval",
+            draft=draft_reply(ticket["message"], result["customer"], t.language.value),
+        )
     return result
 
 

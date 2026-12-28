@@ -19,9 +19,18 @@ FastAPI backend that runs the same pipeline.
 | Answer balance / data questions | Code | Numbers must be exact, never guessed |
 | Priority boost, team, SLA deadline | Code | Business policy the company controls |
 | Match known outages | Code | Lookup against the outage table |
+| Write a personal reply (billing, urgent) | **AI** drafts, **human** approves | Wording matters; AI must never promise refunds |
 
 AI is called only when needed: invalid numbers are rejected before any AI call,
 and already-processed tickets are skipped, so re-runs never pay twice.
+
+## Human in the loop: AI drafts, a manager approves
+
+Billing complaints and urgent tickets get a personal reply drafted by AI in the customer's own
+language. The draft is **never sent automatically**: the ticket pauses as `pending_approval`
+until a manager edits and approves it (or rejects it) on the dashboard. The customer gets an
+honest acknowledgement right away. The pause is stored in the database, so it survives
+restarts, and approvals are race-safe: a second click on the same ticket gets `409 Conflict`.
 
 ## Example
 
@@ -40,10 +49,10 @@ app/
   schemas.py    structured output schema for the AI (Pydantic)
   db.py         SQLite: customers, outages, tickets
   rules.py      company policy: validation, routing, SLA, replies
-  triage.py     the only module that calls Gemini (with retries)
+  triage.py     the only module that calls Gemini: triage and reply drafts (timeouts, retries)
   pipeline.py   processes each ticket end to end
-  api.py        FastAPI backend: create and look up tickets
-web/            customer page (HTML, CSS, JavaScript)
+  api.py        FastAPI backend: customer and manager endpoints
+web/            customer page and manager dashboard (HTML, CSS, JavaScript)
 data/           sample customers, outages, and inbox
 tests/          tests for the business rules and the API (Gemini is faked)
 main.py         command-line entry point (batch processing)
@@ -67,6 +76,7 @@ Open `.env` and put your Gemini API key in it. Then:
 | To... | Run | Then |
 |---|---|---|
 | Use the web app | `uvicorn app.api:app --reload` | open http://127.0.0.1:8000 (API docs at `/docs`) |
+| Review AI drafts as a manager | (same server) | open http://127.0.0.1:8000/manager.html |
 | Process the sample inbox | `python main.py` | 11 sample tickets are triaged and saved |
 | Run the tests | `python -m pytest` | no API key needed (Gemini is faked) |
 
@@ -78,7 +88,7 @@ Python · Google Gemini (`gemini-3.1-flash-lite`, structured output) · Pydantic
 
 - [x] Triage engine
 - [x] Web app: customer page (FastAPI)
-- [ ] Manager dashboard with approval step
+- [x] Manager dashboard with approval step
 - [ ] Failure handling and fallbacks
 - [ ] MCP integration with CRM and outage systems
 - [ ] Monitoring, safety, and deployment

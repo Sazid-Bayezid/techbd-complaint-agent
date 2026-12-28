@@ -41,6 +41,12 @@ def test_no_outage_for_other_or_missing_location():
     assert rules.find_outage(None, OUTAGES) is None
 
 
+def test_billing_and_urgent_tickets_need_approval():
+    assert rules.needs_approval("BILLING", "LOW")
+    assert rules.needs_approval("NETWORK", "HIGH")
+    assert not rules.needs_approval("SIM", "MEDIUM")
+
+
 def test_account_reply_uses_database_numbers():
     assert "250 taka" in rules.account_reply(PREPAID)
     assert "1200 MB" in rules.account_reply(PREPAID)

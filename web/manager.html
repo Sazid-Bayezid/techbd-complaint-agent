@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechBD Manager Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="brand">TechBD</span>
+    <span class="subtitle">Manager Dashboard</span>
+  </header>
+
+  <main class="wide">
+    <section id="stats" class="stats"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Waiting for approval</h2>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <p class="hint">AI-written replies. Edit if needed, then approve to send it to the customer,
+        or reject to hand the ticket back to the team.</p>
+      <div id="pending"></div>
+    </section>
+
+    <section class="card">
+      <h2>Recent tickets</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th><th>Received</th><th>Customer</th><th>Category</th>
+              <th>Priority</th><th>Team</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recent"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="manager.js"></script>
+</body>
+</html>

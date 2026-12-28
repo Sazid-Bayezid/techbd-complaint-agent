@@ -21,6 +21,14 @@ Priority:
 - MEDIUM: service is degraded, or a billing question
 - LOW: general questions and information requests"""
 
+DRAFT_INSTRUCTIONS = """You write replies for TechBD customer care in Bangladesh.
+Write a short, polite reply (at most 80 words) to the customer's message.
+Write in the reply language you are given: Bangla script for BANGLA,
+Bangla in English letters for BANGLISH, English for ENGLISH.
+Say sorry for the trouble and that the right team is checking it.
+Never promise refunds, compensation, amounts, or dates. Never ask for passwords or PINs.
+End with: TechBD Customer Care"""
+
 
 @cache
 def get_client():
@@ -28,7 +36,8 @@ def get_client():
     return genai.Client(
         api_key=GEMINI_API_KEY,
         http_options=types.HttpOptions(
-            retry_options=types.HttpRetryOptions(attempts=4, http_status_codes=[429, 500, 503]),
+            timeout=15000,  # milliseconds: give up on a stuck call after 15 s (Gemini answers 504)
+            retry_options=types.HttpRetryOptions(attempts=4, http_status_codes=[429, 500, 503, 504]),
         ),
     )
 
@@ -45,3 +54,20 @@ def triage(message):
         ),
     )
     return response.parsed
+
+
+def draft_reply(message, customer_name, language):
+    prompt = (
+        f"Customer name: {customer_name or 'unknown'}\n"
+        f"Reply language: {language}\n"
+        f"Customer message: {message}"
+    )
+    response = get_client().models.generate_content(
+        model=GEMINI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=DRAFT_INSTRUCTIONS,
+            temperature=0.3,
+        ),
+    )
+    return response.text.strip()

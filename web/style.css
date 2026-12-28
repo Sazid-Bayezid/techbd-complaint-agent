@@ -125,3 +125,94 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Manager dashboard ---- */
+
+main.wide {
+  max-width: 1000px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  display: grid;
+  gap: 4px;
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.stat strong {
+  font-size: 28px;
+}
+
+.stat span {
+  color: #5b6478;
+  font-size: 14px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.pending {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #e3e7ef;
+  border-radius: 10px;
+}
+
+.pending p {
+  margin: 0;
+}
+
+.meta {
+  font-size: 13px;
+  color: #5b6478;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+button.secondary {
+  background: white;
+  color: #d64545;
+  border: 1px solid #d64545;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #e3e7ef;
+  white-space: nowrap;
+}
+
+th {
+  color: #5b6478;
+}

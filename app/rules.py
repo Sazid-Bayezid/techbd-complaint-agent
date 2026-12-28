@@ -44,6 +44,11 @@ def find_outage(location, outages):
     return None
 
 
+def needs_approval(category, priority):
+    # Money complaints and urgent ones get a personal answer, checked by a person first.
+    return category == "BILLING" or priority == "HIGH"
+
+
 def account_reply(customer):
     return (
         f"Hi {customer['name']}, your balance is {customer['balance_taka']} taka "
